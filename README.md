@@ -218,7 +218,7 @@ python -m pip install pandas==2.3.3 numpy==2.3.5 jupyter ipykernel
 
 1. Obtain the PaySim CSV separately.
 2. Place it in your local `Data/raw/` folder.
-3. In the notebook, update `DATA_PATH` to the full path of the CSV on your machine. The committed notebook currently contains the original development machine's Windows path, which will not work unchanged on another computer.
+3. Keep the source CSV at `Data/raw/PS_20174392719_1491204439457_log.csv`. The notebook resolves the project root from the current working directory and builds the source path with `pathlib`, so no machine-specific absolute path is required.
 
 ### 3. Generate the engineered dataset
 
