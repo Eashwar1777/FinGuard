@@ -1,55 +1,53 @@
 # FinGuard — Digital Payments Fraud & Risk Intelligence
 
-A data analytics project investigating digital payment transactions, fraud-labelled activity, transaction risk patterns, sender account depletion, recipient balance behaviour, and the effectiveness of an existing fraud-flagging mechanism.
+FinGuard is an end-to-end data analytics project that investigates fraud-labelled activity in synthetic digital payment transactions. It combines Python-based data quality assessment and feature engineering, PostgreSQL analysis, and a three-page Power BI dashboard.
 
-## Project Overview
+The project analyses **6,362,620 PaySim synthetic mobile-money transactions** to quantify fraud-labelled financial exposure, examine transaction and account-balance patterns, and evaluate the dataset's existing fraud-flagging mechanism.
 
-FinGuard is an end-to-end data analytics project built using Python, PostgreSQL, and Power BI.
+> **Scope note:** FinGuard is a descriptive analytics project. It does not currently train or validate a machine-learning fraud detection model. All fraud findings refer to the labels supplied with the synthetic dataset, not verified real-world fraud.
 
-The project analyses 6.36 million synthetic mobile-money transactions to identify patterns in fraud-labelled transactions, quantify financial exposure, investigate account balance behaviour, and evaluate the coverage of the dataset's existing fraud-flagging mechanism.
+## Project at a glance
 
-The objective is to transform raw transaction data into actionable analytical insights through data quality assessment, feature engineering, SQL analysis, and interactive dashboard reporting.
-
-## Technology Stack
-
-| Area | Tools |
+| Area | Implementation |
 |---|---|
-| Programming | Python |
-| Data analysis | Pandas, NumPy |
-| Development | Jupyter Notebook, VS Code |
+| Data analysis and feature engineering | Python, Pandas, NumPy |
+| Notebook environment | Jupyter Notebook |
 | Database | PostgreSQL 17 |
 | Database administration | pgAdmin 4 |
-| Data visualisation | Microsoft Power BI |
-| Data transformation | Power Query |
-| Calculations | DAX |
+| Analytical layer | SQL, eight PostgreSQL views |
+| Dashboard | Microsoft Power BI, Power Query, DAX |
+| Version control | Git and GitHub |
 
 ## Dataset
 
-The project uses a PaySim synthetic mobile-money transaction dataset.
+The project uses the **PaySim synthetic mobile-money transaction dataset**.
 
-**Dataset characteristics:**
-- Total transactions: 6,362,620
-- Original columns: 11
-- Fraud-labelled transactions: 8,213
-- Transaction types: CASH_IN, CASH_OUT, DEBIT, PAYMENT, TRANSFER
-- Original fraud indicators: `isFraud` and `isFlaggedFraud`
+| Dataset characteristic | Value |
+|---|---:|
+| Total transactions | 6,362,620 |
+| Original columns | 11 |
+| Engineered columns | 21 |
+| Fraud-labelled transactions | 8,213 |
+| Transaction types | 5 |
+| Simulation steps | 1–743 |
 
-The source dataset is not included in this repository. Users must obtain the dataset separately and place it in the local `Data/raw/` directory, subject to its original distribution terms.
+The five transaction types are CASH_IN, CASH_OUT, DEBIT, PAYMENT, and TRANSFER. The source dataset includes the label `isFraud` and the existing system flag `isFlaggedFraud`.
 
-## Project Workflow
+The original dataset and large transaction-level processed files are **not included** in this repository. Obtain the PaySim dataset separately and follow its distribution terms. Place the source CSV in your local `Data/raw/` directory.
 
-### 1. Data Quality Assessment and Exploration — Python
+## Project workflow
 
-- Inspected dataset structure, data types, and transaction distributions.
-- Examined transaction counts and fraud-label distribution.
+### 1. Data quality assessment and exploration — Python
+
+- Inspected the dataset structure, data types, missing values, and transaction distributions.
+- Audited transaction types, fraud labels, and duplicate-row candidates.
 - Processed the full dataset in chunks to manage memory usage.
-- Reconciled transaction counts and monetary totals against reference metrics.
+- Reconciled transaction counts and monetary totals against independent reference metrics.
 - Investigated sender and destination balance behaviour.
-- Examined duplicate records and transaction-type validity.
 
-### 2. Feature Engineering — Python
+### 2. Feature engineering — Python
 
-Created 10 additional transaction-level features:
+Created ten additional transaction-level features:
 
 - `origin_balance_change`
 - `destination_balance_change`
@@ -62,67 +60,73 @@ Created 10 additional transaction-level features:
 - `origin_balance_emptied`
 - `destination_balance_increased`
 
-Merchant destinations were treated separately because destination balance information is unavailable for those records. Missing feature values are therefore not automatically interpreted as zero.
+The engineered dataset contains 21 columns: the original 11 columns plus these ten features. Merchant destination records are handled separately because destination balance information is unavailable for those records. Unavailable values are retained as missing rather than treated as zero.
 
-The engineered dataset contains 21 columns and was generated through chunk-based processing.
+**Feature-timing caution:** Opening balances and transaction attributes may be available before a transaction is processed. Features calculated from closing balances, such as `origin_balance_emptied` and `destination_balance_increased`, are post-transaction observations. They must not be used as pre-transaction model inputs unless they are genuinely available at decision time.
 
-### 3. SQL Analysis — PostgreSQL
+### 3. SQL analysis — PostgreSQL
 
-Loaded the engineered dataset into PostgreSQL and developed analytical SQL queries covering:
+The engineered transaction dataset was loaded into PostgreSQL. Analytical queries cover:
 
-1. Fraud risk by transaction type
-2. Fraud risk by transaction amount band
-3. Fraud trends by simulation-step window
-4. Sender account depletion
-5. Destination account behaviour
-6. Existing detection effectiveness
-7. Combined fraud-signal analysis
-8. Dashboard reporting views
+1. Fraud-label patterns by transaction type.
+2. Fraud-label rates and value concentration by transaction amount band.
+3. Fraud-label trends across 24-step simulation windows.
+4. Sender account depletion.
+5. Destination account behaviour.
+6. Effectiveness of the dataset's existing flagging mechanism.
+7. Combined transaction-behaviour signals.
+8. Dashboard reporting views.
 
-Created eight reporting views in the `analytics` schema for Power BI consumption.
+Eight views are created in the `analytics` schema for Power BI:
 
-### 4. Dashboard Development — Power BI
+- `vw_overview_kpis`
+- `vw_fraud_by_type`
+- `vw_fraud_by_amount_band`
+- `vw_fraud_trend_by_step_window`
+- `vw_sender_depletion`
+- `vw_destination_behavior`
+- `vw_detection_effectiveness`
+- `vw_combined_fraud_signals`
 
-Developed a three-page interactive reporting dashboard.
+### 4. Dashboard development — Power BI
+
+The Power BI report contains three pages.
 
 **Page 1 — Executive Overview**
-- Total transaction volume
-- Fraud-labelled transaction count
-- Fraud-label rate
-- Fraud-labelled transaction value
-- System-flagged transaction count
-- Fraud recall
-- Fraud distribution by transaction type
-- Fraud-value contribution by transaction type
+- Total transaction volume and fraud-labelled transaction count.
+- Fraud-label rate and fraud-labelled transaction value.
+- System-flagged transaction count and fraud recall.
+- Fraud distribution and fraud-value contribution by transaction type.
 
 **Page 2 — Fraud Risk Analysis**
-- Fraud rate by transaction amount band
-- Fraud-value concentration by amount band
-- Fraud-label trends across simulation windows
-- Total transaction count versus fraud-labelled transaction count
+- Fraud-label rate by transaction amount band.
+- Fraud-value concentration by amount band.
+- Fraud-label trends across simulation windows.
+- Transaction volume compared with fraud-labelled transaction count.
 
 **Page 3 — Behaviour & Detection**
-- Sender account depletion by transaction type
-- Recipient balance increase behaviour
-- Combined fraud-pattern analysis
-- Fraud recall
-- Flagged precision
-- Missed fraud-labelled transaction count
+- Sender balance depletion by transaction type.
+- Destination balance increase behaviour.
+- Combined behavioural-pattern analysis.
+- Fraud recall, flagged precision, and missed fraud-labelled transactions.
 
-## Dashboard Preview
+## Dashboard preview
 
-### 1. Executive Overview
+### Executive Overview
+
 ![FinGuard Executive Overview](images/executive_overview.png)
 
-### 2. Fraud Risk Analysis
+### Fraud Risk Analysis
+
 ![FinGuard Fraud Risk Analysis](images/fraud_risk_analysis.png)
 
-### 3. Behaviour & Detection
+### Behaviour & Detection
+
 ![FinGuard Behaviour and Detection](images/behaviour_detection.png)
 
-## Key Findings
+## Key findings
 
-### Dataset-level findings
+### Dataset-level metrics
 
 | Metric | Result |
 |---|---:|
@@ -133,32 +137,29 @@ Developed a three-page interactive reporting dashboard.
 | Fraud-labelled transaction value | 12,056,415,427.84 |
 | Fraud-value share | 1.0535% |
 
-Fraud-labelled transactions represented approximately 0.13% of the transaction count but 1.05% of total transaction value.
+Fraud-labelled transactions represent approximately **0.13% of transaction volume** and **1.05% of total transaction value** in this dataset.
 
-### Transaction-type risk
+### Transaction-type patterns
 
-- CASH_OUT: 4,116 fraud-labelled transactions.
-- TRANSFER: 4,097 fraud-labelled transactions.
-- These two transaction types account for all 8,213 fraud-labelled records.
+- CASH_OUT contains 4,116 fraud-labelled transactions and has a 0.1840% fraud-label rate.
+- TRANSFER contains 4,097 fraud-labelled transactions and has a 0.7688% fraud-label rate.
+- CASH_OUT and TRANSFER account for all 8,213 fraud-labelled records in the dataset.
 
 ### Transaction amount concentration
 
-The 1,000,000+ transaction amount band accounted for:
+The 1,000,000+ amount band contains 130,626 transactions, of which 2,706 are fraud-labelled. Its fraud-label rate is 2.0716%, and it contributes **86.7648% of total fraud-labelled transaction value**.
 
-- 2,706 fraud-labelled transactions.
-- A 2.0716% fraud-label rate within the band.
-- 86.7648% of total fraud-labelled transaction value.
-
-### Sender account behaviour
+### Sender balance behaviour
 
 Among fraud-labelled transactions:
-
 - 99.0768% of CASH_OUT transactions emptied the sender's recorded balance.
 - 96.0215% of TRANSFER transactions emptied the sender's recorded balance.
 
-### Existing fraud-flagging effectiveness
+Balance depletion is a descriptive pattern, not proof of fraud by itself.
 
-The dataset's existing flagging mechanism identified 16 transactions:
+### Existing flagging mechanism
+
+The dataset's existing flag identified 16 transactions:
 
 | Metric | Result |
 |---|---:|
@@ -168,23 +169,21 @@ The dataset's existing flagging mechanism identified 16 transactions:
 | Fraud recall | 0.1948% |
 | Flagged precision | 100% |
 
-The high precision is based on only 16 flagged transactions. The extremely low recall indicates a substantial detection-coverage gap in this dataset.
+The 100% precision is based on only 16 flagged transactions. It should not be interpreted as evidence of broad detection effectiveness. The very low recall indicates that the existing flagging mechanism identifies very few fraud-labelled transactions in this dataset.
 
-## Repository Structure
+## Repository structure
 
 ```text
 FinGuard/
-│
 ├── Data/
-│   ├── raw/                 # Local source dataset, excluded
-│   └── processed/           # Small aggregated outputs
-│
+│   └── processed/          # Small aggregated analysis outputs
 ├── Notebooks/
 │   └── 01_Data_Quality_and_Exploration.ipynb
-│
+├── PowerBI/
+│   └── FinGuard_Dashboard.pbix
 ├── SQL/
-│   ├── 00_database_and_schema_setup.sql
 │   ├── 00_data_validation.sql
+│   ├── 00_database_and_schema_setup.sql
 │   ├── 01_fraud_risk_by_transaction_type.sql
 │   ├── 02_fraud_risk_by_amount_band.sql
 │   ├── 03_fraud_trend_by_simulation_step.sql
@@ -193,42 +192,74 @@ FinGuard/
 │   ├── 06_detection_effectiveness.sql
 │   ├── 07_combined_fraud_signal_analysis.sql
 │   └── 08_dashboard_reporting_views.sql
-│
-├── PowerBI/
-│   └── FinGuard_Dashboard.pbix
-│
 ├── docs/
+│   ├── data_dictionary.md
+│   ├── findings.md
+│   └── methodology.md
 ├── images/
 ├── .gitignore
 └── README.md
 ```
 
-## How to Reproduce the Analysis
+## Running the project locally
 
-1. Obtain the PaySim dataset and place it under `Data/raw/`.
-2. Configure the dataset path in the Jupyter notebook for your local environment.
-3. Run the notebook to perform data exploration, feature engineering, and generate the processed transaction dataset.
-4. Create the PostgreSQL database and transaction table using the SQL setup script.
-5. Import the engineered transaction dataset into PostgreSQL.
-6. Run the data validation script.
-7. Execute the analytical SQL scripts in sequence.
-8. Create the reporting views.
-9. Connect Power BI to PostgreSQL and load the eight reporting views.
-10. Open the Power BI report and refresh the data when required.
+### 1. Prepare the Python environment
 
-## Limitations and Scope
+The notebook was developed using Python 3.13.9, Pandas 2.3.3, and NumPy 2.3.5. A virtual environment can be created and the packages installed with:
 
-- PaySim is a synthetic transaction dataset; its findings should not be treated as confirmed real-world fraud patterns.
-- Fraud classifications represent the dataset-provided labels.
-- The project evaluates the existing flagging mechanism; it does not currently train or validate a machine-learning fraud detection model.
-- Transaction amount values are expressed in dataset units. No currency denomination is assumed.
-- Behavioural patterns and combined signals are descriptive analytical findings, not independently validated production detection rules.
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+python -m pip install --upgrade pip
+python -m pip install pandas==2.3.3 numpy==2.3.5 jupyter ipykernel
+```
 
-## Project Status
+### 2. Obtain and configure the dataset
 
-The Python exploration and feature engineering, PostgreSQL analysis, reporting views, and three-page Power BI dashboard have been developed.
+1. Obtain the PaySim CSV separately.
+2. Place it in your local `Data/raw/` folder.
+3. In the notebook, update `DATA_PATH` to the full path of the CSV on your machine. The committed notebook currently contains the original development machine's Windows path, which will not work unchanged on another computer.
 
-Final documentation, repository quality assurance, and publication are the remaining project deliverables.
+### 3. Generate the engineered dataset
+
+Open `Notebooks/01_Data_Quality_and_Exploration.ipynb` in Jupyter or VS Code and use the data exploration and feature-engineering workflow. The full feature-engineering output is written locally to `Data/processed/transactions_engineered.csv`.
+
+The large engineered CSV is intentionally excluded from GitHub. The checked-in notebook retains intermediate exploratory work and outputs from development; a clean, fresh-kernel, top-to-bottom execution has not yet been verified. Some exploratory cells depend on variables created in earlier interactive sessions.
+
+### 4. Load and analyse the data in PostgreSQL
+
+1. Create a PostgreSQL database named `finguard`.
+2. Connect to that database and execute `SQL/00_database_and_schema_setup.sql` to create `public.transactions`.
+3. Import the local `transactions_engineered.csv` into `public.transactions`, preserving the CSV header-to-column mapping and NULL values.
+4. Execute `SQL/00_data_validation.sql` to check the imported data.
+5. Execute analytical scripts `SQL/01_...` through `SQL/07_...`.
+6. Execute `SQL/08_dashboard_reporting_views.sql` to create the eight views in the `analytics` schema.
+
+### 5. Open the Power BI report
+
+Open `PowerBI/FinGuard_Dashboard.pbix`. Configure its PostgreSQL data source for your local server and the `finguard` database, then refresh the eight `analytics` views. The saved report was developed against a local PostgreSQL connection, so the data source may need to be changed on another machine.
+
+## Documentation
+
+- [Project methodology](docs/methodology.md)
+- [Data dictionary](docs/data_dictionary.md)
+- [Business findings and analytical insights](docs/findings.md)
+
+## Limitations and interpretation
+
+- PaySim is a synthetic dataset. Its findings should not be treated as verified real-world fraud patterns.
+- Fraud classifications are the dataset-provided labels.
+- The project evaluates the existing `isFlaggedFraud` indicator; it does not currently train or validate a new machine-learning model.
+- Transaction amounts are expressed in dataset units. No currency denomination is assumed.
+- Behavioural patterns and combined signals are descriptive associations, not independently validated production detection rules.
+- Merchant destination balance information is unavailable, limiting recipient-side analysis for those records.
+- Post-transaction balance features are not suitable as pre-transaction predictors unless they are available at the prediction decision point.
+
+## Project status
+
+**Core Version 1 deliverables are published:** full-dataset Python analysis and feature engineering, PostgreSQL analysis and reporting views, the three-page Power BI dashboard, project documentation, and GitHub repository.
+
+Notebook portability and clean fresh-kernel reproducibility remain improvement items. No machine-learning model or production fraud-detection service is claimed as part of this version.
 
 ---
 
