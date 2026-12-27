@@ -224,7 +224,7 @@ python -m pip install pandas==2.3.3 numpy==2.3.5 jupyter ipykernel
 
 Open `Notebooks/01_Data_Quality_and_Exploration.ipynb` in Jupyter or VS Code and use the data exploration and feature-engineering workflow. The full feature-engineering output is written locally to `Data/processed/transactions_engineered.csv`.
 
-The large engineered CSV is intentionally excluded from GitHub. The checked-in notebook retains intermediate exploratory work and outputs from development; a clean, fresh-kernel, top-to-bottom execution has not yet been verified. Some exploratory cells depend on variables created in earlier interactive sessions.
+The large engineered CSV is intentionally excluded from GitHub. The checked-in notebook has been reorganised into a clean workflow with portable project-relative path resolution and cleared execution outputs. A fresh-kernel, top-to-bottom run on another machine has not yet been verified.
 
 ### 4. Load and analyse the data in PostgreSQL
 
@@ -259,7 +259,7 @@ Open `PowerBI/FinGuard_Dashboard.pbix`. Configure its PostgreSQL data source for
 
 **Core Version 1 deliverables are published:** full-dataset Python analysis and feature engineering, PostgreSQL analysis and reporting views, the three-page Power BI dashboard, project documentation, and GitHub repository.
 
-Notebook portability and clean fresh-kernel reproducibility remain improvement items. No machine-learning model or production fraud-detection service is claimed as part of this version.
+The notebook now uses portable project-relative path resolution and has been cleaned of stale outputs and earlier interactive-session errors. A fresh-kernel run on the full source dataset remains to be verified. No machine-learning model or production fraud-detection service is claimed as part of this version.
 
 ---
 
