@@ -205,13 +205,13 @@ FinGuard/
 
 ### 1. Prepare the Python environment
 
-The notebook was developed using Python 3.13.9, Pandas 2.3.3, and NumPy 2.3.5. A virtual environment can be created and the packages installed with:
+The notebook was developed using Python 3.13.9, Pandas 2.3.3, and NumPy 2.3.5. Create a virtual environment and install the pinned project dependencies with:
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\activate
 python -m pip install --upgrade pip
-python -m pip install pandas==2.3.3 numpy==2.3.5 jupyter ipykernel
+python -m pip install -r requirements.txt
 ```
 
 ### 2. Obtain and configure the dataset
@@ -224,7 +224,7 @@ python -m pip install pandas==2.3.3 numpy==2.3.5 jupyter ipykernel
 
 Open `Notebooks/01_Data_Quality_and_Exploration.ipynb` in Jupyter or VS Code and use the data exploration and feature-engineering workflow. The full feature-engineering output is written locally to `Data/processed/transactions_engineered.csv`.
 
-The large engineered CSV is intentionally excluded from GitHub. The checked-in notebook has been reorganised into a clean workflow with portable project-relative path resolution and cleared execution outputs. A fresh-kernel, top-to-bottom run on another machine has not yet been verified.
+The large engineered CSV is intentionally excluded from GitHub. The notebook has been reorganised into a clean workflow with portable project-relative path resolution. A fresh-kernel, top-to-bottom run completed successfully in the development environment using the full PaySim source file; the run reconciled 6,362,620 transactions and generated the validated 21-column engineered dataset.
 
 ### 4. Load and analyse the data in PostgreSQL
 
@@ -259,7 +259,7 @@ Open `PowerBI/FinGuard_Dashboard.pbix`. Configure its PostgreSQL data source for
 
 **Core Version 1 deliverables are published:** full-dataset Python analysis and feature engineering, PostgreSQL analysis and reporting views, the three-page Power BI dashboard, project documentation, and GitHub repository.
 
-The notebook now uses portable project-relative path resolution and has been cleaned of stale outputs and earlier interactive-session errors. A fresh-kernel run on the full source dataset remains to be verified. No machine-learning model or production fraud-detection service is claimed as part of this version.
+The notebook now uses portable project-relative path resolution and has been validated in a fresh-kernel, full-dataset run in the development environment. The run processed 6,362,620 transactions and generated the validated 21-column engineered dataset. No machine-learning model or production fraud-detection service is claimed as part of this version.
 
 ---
 
