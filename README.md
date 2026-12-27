@@ -205,7 +205,7 @@ FinGuard/
 
 ### 1. Prepare the Python environment
 
-The notebook was developed using Python 3.13.9, Pandas 2.3.3, and NumPy 2.3.5. Create a virtual environment and install the pinned project dependencies with:
+The notebook was developed using Python 3.13.9, Pandas 2.3.3, and NumPy 2.3.5. The core analytical package versions are pinned in `requirements.txt`; Jupyter and IPython kernel tools are included for notebook execution. Create a virtual environment and install the dependencies with:
 
 ```powershell
 python -m venv .venv
