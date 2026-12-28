@@ -6,8 +6,11 @@ Data/processed/transactions_engineered.csv
 Data/processed/transactions_engineered_building.csv
 Data/processed/transactions_validated_copy.csv
 
-# Local editor settings
+# Local editor settings and virtual environments
 .vscode/
+.venv/
+venv/
+env/
 
 # Python cache
 __pycache__/
